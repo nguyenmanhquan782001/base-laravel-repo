@@ -3,16 +3,30 @@
 namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\ResourceCollection;
 use Illuminate\Pagination\AbstractCursorPaginator;
 use Illuminate\Pagination\AbstractPaginator;
-use Illuminate\Http\Resources\Json\ResourceCollection;
 
+// Collection nền cho danh sách resource, chuẩn hóa cả items, meta và links.
 class BaseApiCollection extends ResourceCollection
 {
     public static $wrap = null;
 
+    // Có giữ nguyên key gốc của collection hay không.
     public bool $preserveKeys = false;
 
+    /**
+     * @param  mixed  $resource
+     * @param  class-string<BaseApiResource>|null  $collects
+     */
+    public function __construct($resource, ?string $collects = null)
+    {
+        $this->collects = $collects;
+
+        parent::__construct($resource);
+    }
+
+    // Chuyển collection sang cấu trúc API thống nhất, kèm metadata phân trang nếu có.
     public function toArray(Request $request): array
     {
         $payload = [
@@ -43,6 +57,10 @@ class BaseApiCollection extends ResourceCollection
         return $payload;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
+    // Điểm mở rộng nếu sau này muốn đính kèm dữ liệu ngoài payload chính.
     public function with(Request $request): array
     {
         return [];

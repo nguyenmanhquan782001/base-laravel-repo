@@ -7,10 +7,11 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Tạo các bảng phục vụ queue/jobs khi dùng queue driver là database.
      */
     public function up(): void
     {
+        // Bảng chứa từng job chờ xử lý.
         Schema::create('jobs', function (Blueprint $table) {
             $table->id();
             $table->string('queue')->index();
@@ -21,6 +22,7 @@ return new class extends Migration
             $table->unsignedInteger('created_at');
         });
 
+        // Bảng theo dõi batch job.
         Schema::create('job_batches', function (Blueprint $table) {
             $table->string('id')->primary();
             $table->string('name');
@@ -34,6 +36,7 @@ return new class extends Migration
             $table->integer('finished_at')->nullable();
         });
 
+        // Bảng lưu job bị lỗi để tiện retry hoặc điều tra.
         Schema::create('failed_jobs', function (Blueprint $table) {
             $table->id();
             $table->string('uuid')->unique();
@@ -46,7 +49,7 @@ return new class extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Xóa các bảng queue khi rollback.
      */
     public function down(): void
     {

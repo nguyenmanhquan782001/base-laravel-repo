@@ -10,15 +10,16 @@ use Illuminate\Support\Str;
 /**
  * @extends Factory<User>
  */
+// Factory tạo dữ liệu giả cho model User khi test hoặc seed database.
 class UserFactory extends Factory
 {
     /**
-     * The current password being used by the factory.
+     * Mật khẩu dùng chung cho các user giả để tránh hash lặp lại nhiều lần.
      */
     protected static ?string $password;
 
     /**
-     * Define the model's default state.
+     * Khai báo dữ liệu mặc định cho một user giả.
      *
      * @return array<string, mixed>
      */
@@ -34,7 +35,7 @@ class UserFactory extends Factory
     }
 
     /**
-     * Indicate that the model's email address should be unverified.
+     * Tạo state cho user chưa xác thực email.
      */
     public function unverified(): static
     {

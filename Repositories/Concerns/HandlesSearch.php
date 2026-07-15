@@ -5,8 +5,10 @@ namespace App\Repositories\Concerns;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
+// Trait gom toàn bộ logic filter/search để BaseRepository có thể tái sử dụng.
 trait HandlesSearch
 {
+    // Áp dụng filter theo field và keyword tổng quát lên query hiện tại.
     protected function applySearch(Builder $query, array $search): Builder
     {
         $filters = $search['filters'] ?? [];
@@ -27,6 +29,7 @@ trait HandlesSearch
         return $query;
     }
 
+    // Xử lý filter cho từng field: custom method, whereIn, operator filter hoặc where thường.
     protected function applySearchableField(Builder $query, string $key, mixed $value): Builder
     {
         $method = 'filter'.Str::studly($key);
@@ -54,6 +57,7 @@ trait HandlesSearch
         return $query;
     }
 
+    // Xử lý tìm kiếm keyword tổng quát trên nhiều cột hoặc theo custom filter().
     protected function applyKeywordFilter(Builder $query, string $value): Builder
     {
         if (method_exists($this, 'filter')) {
@@ -75,6 +79,7 @@ trait HandlesSearch
         return $query;
     }
 
+    // Gọi callback filter tùy biến nhưng vẫn đảm bảo trả về Builder hợp lệ.
     protected function applyCustomFilter(callable $callback, Builder $query, mixed $value): Builder
     {
         $result = $callback($query, $value);
@@ -82,16 +87,19 @@ trait HandlesSearch
         return $result instanceof Builder ? $result : $query;
     }
 
+    // Escape một số ký tự đặc biệt trước khi dùng cho tìm kiếm LIKE.
     protected function processSearch(string $inputSearch = ''): string
     {
         return addcslashes($inputSearch, '0!@#$%^&*\\()_-+');
     }
 
+    // Nhận diện filter theo dạng ['operator' => ..., 'value' => ...].
     protected function isOperatorFilter(array $value): bool
     {
         return array_key_exists('value', $value) || array_key_exists('operator', $value);
     }
 
+    // Áp dụng các toán tử phổ biến như IN, NOT IN, IS NULL, >, <, = ...
     protected function applyOperatorFilter(Builder $query, string $field, array $filter): Builder
     {
         $operator = strtoupper(trim((string) ($filter['operator'] ?? '=')));
@@ -122,6 +130,7 @@ trait HandlesSearch
         return $query;
     }
 
+    // Hỗ trợ thêm danh sách điều kiện động nếu repository con cần xây query phức tạp hơn.
     protected function applyConditions(Builder $query, array $conditions): void
     {
         $allowedOperators = [

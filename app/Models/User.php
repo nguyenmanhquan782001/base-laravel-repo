@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+// Model đại diện cho bảng users và đồng thời hỗ trợ xác thực đăng nhập.
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -35,7 +36,7 @@ class User extends Authenticatable
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Khai báo kiểu dữ liệu hoặc quy tắc chuyển đổi cho từng thuộc tính.
      *
      * @return array<string, string>
      */
