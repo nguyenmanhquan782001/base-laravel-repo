@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Constants;
 use App\Interfaces\Repositories\BaseRepositoryInterface;
+use App\Support\Concerns\HandlesFileUploads;
 use Illuminate\Container\Container as Application;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -13,6 +14,8 @@ use Illuminate\Support\Facades\DB;
 // Lớp service nền đóng vai trò trung gian giữa controller và repository.
 abstract class BaseService
 {
+    use HandlesFileUploads;
+
     // Repository đã được resolve từ container và dùng lại trong toàn bộ service.
     protected BaseRepositoryInterface $repository;
 
