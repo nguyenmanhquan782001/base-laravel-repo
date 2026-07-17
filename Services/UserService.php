@@ -2,11 +2,34 @@
 
 namespace App\Services;
 
-use App\Repositories\UserRepository;
+use App\Contracts\UserWelcomeMailerInterface;
+use App\Interfaces\Repositories\UserRepositoryInterface;
+use App\Models\User;
+use Illuminate\Container\Container as Application;
 
-// Service riêng cho user, hiện tại kế thừa toàn bộ CRUD/query từ BaseService.
 class UserService extends BaseService
 {
-    // Khai báo repository mà service này sẽ resolve thông qua container.
-    protected string $repositoryClass = UserRepository::class;
+    protected string $repositoryClass = UserRepositoryInterface::class;
+
+    public function __construct(
+        Application $app,
+        protected UserWelcomeMailerInterface $userWelcomeMailer
+    ) {
+        parent::__construct($app);
+    }
+
+    public function createUser(array $input): User
+    {
+        /** @var User $user */
+        $user = $this->transaction(function () use ($input): User {
+            /** @var User $createdUser */
+            $createdUser = $this->create($input);
+
+            return $createdUser;
+        });
+
+        $this->userWelcomeMailer->send($user);
+
+        return $user;
+    }
 }

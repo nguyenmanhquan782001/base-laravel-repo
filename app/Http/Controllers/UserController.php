@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Constants;
 use App\Http\Requests\UserIndexRequest;
+use App\Http\Requests\UserStoreRequest;
 use App\Http\Resources\UserResource;
 use App\Services\UserService;
 use Illuminate\Http\JsonResponse;
@@ -40,6 +41,16 @@ class UserController extends Controller
         return $this->ok(
             UserResource::collection($users),
             'Users retrieved successfully.'
+        );
+    }
+
+    public function store(UserStoreRequest $request): JsonResponse
+    {
+        $user = $this->userService->createUser($request->validated());
+
+        return $this->created(
+            new UserResource($user),
+            'User created successfully.'
         );
     }
 }
